@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050b18">
+
+  <title>Um encontro especial — Tiago</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    :root {
+      --azul: #168cff;
+      --azul-claro: #59dbff;
+      --roxo: #a855f7;
+      --verde: #72f0b2;
+    }
+
+    body {
+      min-height: 100vh;
+      position: relative;
+      background-color: #030814;
+      color: #f3f5ff;
+      font-family: 'Manrope', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* CAMADA DA IMAGEM DE FUNDO (fica SEMPRE atrás de tudo) */
+    .bg-foto {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: url("imagens/fundo-convite.jpg");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      transform: scale(1.02);
+    }
+
+    /* Vinheta leve só para dar contraste, sem matar a foto */
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, rgba(3, 8, 20, 0.25) 0%, rgba(3, 8, 20, 0.78) 100%);
+    }
+
+    #code {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .22;
+    }
+
+    .aviso-img {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      z-index: 50;
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(120, 18, 36, 0.92);
+      border: 1px solid #ff6b8b;
+      color: #fff;
+      font: 12px/1.4 "DM Mono", monospace;
+      max-width: 360px;
+    }
+
+    .opening {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      background: rgba(3, 8, 20, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity .8s, visibility .8s;
+    }
+
+    .opening.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .opening > div {
+      max-width: 520px;
+      width: 100%;
+    }
+
+    .opening h2 {
+      font-size: clamp(25px, 5vw, 38px);
+      margin: 25px 0 12px;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
+    }
+
+    .opening p {
+      color: #dce7fa;
+      margin-bottom: 28px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    .terminal {
+      padding: 14px 17px;
+      background: rgba(5, 15, 32, 0.78);
+      border: 1px solid #24517a;
+      border-radius: 10px;
+      font-family: 'DM Mono', monospace;
+      color: #a9c8e9;
+      font-size: 13px;
+      text-align: left;
+      box-shadow: 0 0 20px #00bfff18;
+    }
+
+    .prompt {
+      color: #42d9ff;
+      margin-right: 7px;
+    }
+
+    button, a {
+      font-family: inherit;
+    }
+
+    .open-btn {
+      padding: 16px 28px;
+      border: 1px solid #45d9ff;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #087cbd, #6240bd);
+      color: white;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 0 25px #00bfff55;
+      transition: .3s;
+    }
+
+    .open-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 35px #00bfff99;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 850px;
+      margin: auto;
+      padding: 45px 18px;
+    }
+
+    /* CARTÃO NA FRENTE, TRANSPARENTE PARA MOSTRAR O FUNDO */
+    .card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(89, 219, 255, 0.5);
+      border-radius: 18px;
+      background: rgba(5, 14, 30, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow:
+        0 0 35px #008cff25,
+        0 20px 80px #000b;
+      opacity: 0;
+      transform: translateY(30px) scale(.98);
+      transition: opacity .8s, transform .8s;
+    }
+
+    .card.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--azul-claro),
+        var(--roxo),
+        var(--azul-claro),
+        transparent
+      );
+      box-shadow: 0 0 20px var(--azul);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 20px 25px;
+      border-bottom: 1px solid rgba(122, 182, 255, 0.25);
+      background: rgba(8, 22, 42, 0.58);
+    }
+
+    .brand {
+      color: #55dfff;
+      font-family: 'DM Mono', monospace;
+      font-weight: bold;
+    }
+
+    .live {
+      color: #6dffc0;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    main {
+      padding: 35px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 8px 14px;
+      border: 1px solid #287db1;
+      border-radius: 30px;
+      color: #65dfff;
+      font-size: 12px;
+      margin-bottom: 20px;
+      background: rgba(12, 49, 80, 0.55);
+    }
+
+    h1 {
+      font-size: clamp(40px, 8vw, 68px);
+      line-height: 1.1;
+      margin-bottom: 25px;
+      letter-spacing: -2px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+    }
+
+    h1 span {
+      display: block;
+      color: #55dfff;
+      text-shadow: 0 0 25px #00bfff88;
+    }
+
+    #typed {
+      color: #8df3ff;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 15px;
+      background: #55dfff;
+      margin-left: 4px;
+      animation: blink .8s infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .message {
+      max-width: 600px;
+      margin: 25px 0 35px;
+      color: #eaf2ff;
+      line-height: 1.9;
+      font-size: 15px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 35px;
+    }
+
+    .detail {
+      padding: 20px;
+      border: 1px solid rgba(73, 217, 255, 0.4);
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(16, 36, 60, 0.56), rgba(9, 23, 43, 0.65));
+      transition: .3s;
+    }
+
+    .detail:hover {
+      border-color: #49d9ff;
+      transform: translateY(-3px);
+      box-shadow: 0 0 20px #00bfff20;
+    }
+
+    .label {
+      display: block;
+      color: #5edfff;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .value {
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .extras {
+      margin-bottom: 35px;
+    }
+
+    .extras-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .extra-box {
+      padding: 20px;
+      border: 1px solid rgba(89, 219, 255, 0.35);
+      border-radius: 12px;
+      background: rgba(7, 20, 38, 0.62);
+    }
+
+    .extra-box h3 {
+      font-size: 15px;
+      color: #73e4ff;
+      margin-bottom: 10px;
+    }
+
+    .extra-box p,
+    .extra-box li {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #e6effc;
+    }
+
+    .extra-box ul {
+      padding-left: 18px;
+    }
+
+    .count {
+      padding: 25px;
+      border: 1px solid rgba(89, 219, 255, 0.4);
+      border-radius: 13px;
+      background: rgba(7, 20, 38, 0.56);
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .count-title {
+      color: #73dfff;
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .timer {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .timer div {
+      padding: 15px 5px;
+      border-radius: 9px;
+      background: rgba(16, 39, 66, 0.66);
+      border: 1px solid #244d70;
+    }
+
+    .timer strong {
+      display: block;
+      font-size: clamp(25px, 5vw, 38px);
+      color: #61e3ff;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .timer small {
+      color: #c2d4ea;
+      font-size: 11px;
+    }
+
+    .gallery-title {
+      font-size: 20px;
+      margin-bottom: 18px;
+      color: #73e4ff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 35px;
+    }
+
+    .gallery img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #28517a;
+      background: rgba(7, 20, 38, 0.6);
+      transition: .3s;
+    }
+
+    .gallery img:hover {
+      transform: scale(1.04);
+      border-color: #55dfff;
+      box-shadow: 0 0 20px #00bfff55;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .rsvp, .music {
+      width: 100%;
+      padding: 17px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: .3s;
+    }
+
+    .rsvp {
+      color: white;
+      background: linear-gradient(100deg, #087cbd, #6746c8);
+      border: 1px solid #58dfff;
+      box-shadow: 0 0 20px #008cff30;
+    }
+
+    .music {
+      color: #70e4ff;
+      background: rgba(13, 32, 56, 0.72);
+      border: 1px solid #285b82;
+    }
+
+    .rsvp:hover, .music:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.2);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 20px 25px;
+      border-top: 1px solid rgba(122, 182, 255, 0.25);
+      background: rgba(7, 17, 35, 0.65);
+      color: #b5c7de;
+      font-size: 11px;
+    }
+
+    @media (max-width: 600px) {
+      .wrap {
+        padding: 15px 10px;
+      }
+
+      main {
+        padding: 23px 17px;
+      }
+
+      header {
+        padding: 17px;
+      }
+
+      .details,
+      .extras-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .gallery {
+        grid-template-columns: 1fr;
+      }
+
+      .gallery img {
+        height: 220px;
+      }
+
+      .timer {
+        gap: 6px;
+      }
+
+      .timer div {
+        padding: 12px 3px;
+      }
+
+      footer {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="bg-foto" id="bgFoto"></div>
+  <div class="bg-overlay"></div>
+  <canvas id="code"></canvas>
+
+  <div class="aviso-img" id="avisoImg">
+    Coloque a imagem em <b>imagens/fundo-convite.jpg</b> (ou .png / .jpeg / .webp) na mesma pasta do CONVITE.HTML.
+  </div>
+
+  <!-- ABERTURA -->
+  <div class="opening" id="opening">
+    <div>
+      <div class="terminal">
+        <span class="prompt">convite@tiago:~$</span>
+        carregando surpresa...
+      </div>
+
+      <h2>Você recebeu um convite especial</h2>
+      <p>Toque abaixo para abrir.</p>
+
+      <button class="open-btn" id="open" type="button">
+        [ ABRIR CONVITE ]
+      </button>
+    </div>
+  </div>
+
+  <!-- CONVITE -->
+  <div class="wrap">
+    <article class="card" id="card">
+
+      <header>
+        <span class="brand">&lt;/&gt; convite.digital</span>
+        <span class="live">● CONVITE ESPECIAL</span>
+      </header>
+
+      <main>
+
+        <div class="tag">Você está convidado(a)</div>
+
+        <h1>
+          Você e sua familia esta convidada a um encontro
+          <span>especial.</span>
+        </h1>
+
+        <div class="terminal">
+          <span class="prompt"></span>
+          <span id="typed"></span>
+          <i class="cursor"></i>
+        </div>
+
+        <p class="message">
+          A sua presença e da sua familia vai ser muito importante.
+          Espero você para compartilhar esse momento
+          especial comigo!
+        </p>
+
+        <section class="details">
+
+          <div class="detail">
+            <span class="label">◷ Data e horário</span>
+            <div class="value">24 de janeiro de 2027 às 8h</div>
+          </div>
+
+          <div class="detail">
+            <span class="label">⌖ Endereço</span>
+            <div class="value">Rua Alberto Ankla, 142 Novo Cosmopolis</div>
+          </div>
+
+          <div class="detail">
+            <span class="label">✦ Anfitrião</span>
+            <div class="value">Tiago da Silva Nabuco</div>
+          </div>
+
+          <div class="detail">
+            <span class="label">⌁ Confirmação</span>
+            <div class="value">Confirme pelo WhatsApp</div>
+          </div>
+
+          <div class="detail">
+            <span class="label">◈ O que levar</span>
+            <div class="value">Kit churrasco + a bebida que for tomar</div>
+          </div>
+
+          <div class="detail">
+            <span class="label">❖ Guia de presentes</span>
+            <div class="value">Camisa e calça tamanho G • Sapato 42 ou 43</div>
+          </div>
+
+        </section>
+
+        <section class="extras">
+          <h2 class="gallery-title">✦ Combinados do encontro</h2>
+
+          <div class="extras-grid">
+            <div class="extra-box">
+              <h3>Churrasco e bebidas</h3>
+              <p>
+                Levar <strong>kit churrasco</strong> e a
+                <strong>bebida alcoolica quem for tomar</strong>.
+              </p>
+            </div>
+
+            <div class="extra-box">
+              <h3>Sugestões de presente</h3>
+              <ul>
+                <li><strong>Roupas:</strong> camisa e calça tamanho <strong>G</strong>.</li>
+                <li><strong>Calçados:</strong> sapato tamanho <strong>42</strong> ou <strong>43</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="count">
+          <div class="count-title" id="countTitle">
+            Contagem regressiva para o grande dia
+          </div>
+
+          <div class="timer">
+            <div>
+              <strong id="days">00</strong>
+              <small>dias</small>
+            </div>
+
+            <div>
+              <strong id="hours">00</strong>
+              <small>horas</small>
+            </div>
+
+            <div>
+              <strong id="minutes">00</strong>
+              <small>min</small>
+            </div>
+
+            <div>
+              <strong id="seconds">00</strong>
+              <small>seg</small>
+            </div>
+          </div>
+        </section>
+
+        <h2 class="gallery-title">✦ Momentos especiais</h2>
+
+        <section class="gallery">
+          <img src="imagens/foto1.jpg" alt="Foto especial 1">
+          <img src="imagens/foto2.jpg" alt="Foto especial 2">
+          <img src="imagens/foto3.jpg" alt="Foto especial 3">
+        </section>
+
+        <div class="buttons">
+
+          <a
+            class="rsvp"
+            href="https://wa.me/5519994048191?text=Oi%2C%20Tiago!%20Confirmo%20minha%20presen%C3%A7a%2C%20levo%20meu%20kit%20churrasco%20e%20bebida.%20At%C3%A9%20l%C3%A1!"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Confirmar presença pelo WhatsApp
+          </a>
+
+          <button class="music" id="music" type="button">
+            ♫ Tocar música
+          </button>
+
+          <audio id="song" src="musica.mp3" loop preload="none"></audio>
+
+        </div>
+
+      </main>
+
+      <footer>
+        <span>feito com carinho e algumas linhas de código</span>
+        <span>anfitrião: Tiago da Silva Nabuco</span>
+      </footer>
+
+    </article>
+  </div>
+
+  <script>
+    // TESTA EXTENSÕES COMUNS DA IMAGEM DE FUNDO
+    (function carregarFundo() {
+      const candidatas = [
+        "imagens/fundo-convite.jpg",
+        "imagens/fundo-convite.png",
+        "imagens/fundo-convite.jpeg",
+        "imagens/fundo-convite.webp"
+      ];
+      const bgFoto = document.getElementById("bgFoto");
+      const aviso = document.getElementById("avisoImg");
+
+      function tentar(indice) {
+        if (indice >= candidatas.length) {
+          aviso.style.display = "block";
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          bgFoto.style.backgroundImage = `url("${candidatas[indice]}")`;
+          aviso.style.display = "none";
+        };
+        img.onerror = () => tentar(indice + 1);
+        img.src = candidatas[indice];
+      }
+
+      tentar(0);
+    })();
+
+    // ABERTURA DO CONVITE
+// ABERTURA DO CONVITE + MÚSICA AUTOMÁTICA
+// ABERTURA DO CONVITE + MÚSICA AUTOMÁTICA
+
+const openButton = document.getElementById("open");
+const opening = document.getElementById("opening");
+const card = document.getElementById("card");
+
+const song = document.getElementById("song");
+const musicButton = document.getElementById("music");
+
+openButton.addEventListener("click", async () => {
+
+    opening.classList.add("hide");
+    card.classList.add("open");
+
+    // Tocar música automaticamente
+    try {
+        song.volume = 0.7;
+        await song.play();
+        musicButton.textContent = "Ⅱ Pausar música";
+    } catch (error) {
+        console.log("Não foi possível iniciar a música:", error);
+    }
+
+    // Efeito de digitação
+    const text = "preparando um momento especial...";
+    let i = 0;
+
+    const target = document.getElementById("typed");
+    target.textContent = "";
+
+    const typing = setInterval(() => {
+        target.textContent += text[i++];
+
+        if (i >= text.length) {
+            clearInterval(typing);
+        }
+    }, 45);
+
+});
+
+    // CONTAGEM REGRESSIVA
+    const eventDate = new Date("2027-01-24T10:00:00-03:00").getTime();
+
+    function countdown() {
+      let left = eventDate - Date.now();
+
+      if (left <= 0) {
+        document.getElementById("countTitle").textContent = "O grande dia chegou!";
+        left = 0;
+      }
+
+      document.getElementById("days").textContent =
+        String(Math.floor(left / 86400000)).padStart(2, "0");
+
+      document.getElementById("hours").textContent =
+        String(Math.floor(left / 3600000) % 24).padStart(2, "0");
+
+      document.getElementById("minutes").textContent =
+        String(Math.floor(left / 60000) % 60).padStart(2, "0");
+
+      document.getElementById("seconds").textContent =
+        String(Math.floor(left / 1000) % 60).padStart(2, "0");
+    }
+
+    countdown();
+    setInterval(countdown, 1000);
+
+    // MÚSICA
+// CONTROLE DO BOTÃO DE MÚSICA
+
+musicButton.addEventListener("click", async () => {
+
+    if (song.paused) {
+
+        try {
+            await song.play();
+            musicButton.textContent = "Ⅱ Pausar música";
+        } catch (error) {
+            console.log("Erro ao tocar música:", error);
+        }
+
+    } else {
+
+        song.pause();
+        musicButton.textContent = "♫ Tocar música";
+
+    }
+
+});
+
+    // EFEITO DE CÓDIGO NO FUNDO
+    const canvas = document.getElementById("code");
+    const ctx = canvas.getContext("2d");
+
+    const symbols = ["const", "</>", "=>", "01", "{ }", "return", "async"];
+    let drops = [];
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drops = Array.from(
+        { length: Math.ceil(window.innerWidth / 100) },
+        () => Math.random() * window.innerHeight
+      );
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.font = '12px "DM Mono", monospace';
+
+      drops.forEach((y, i) => {
+        ctx.fillStyle = i % 2 ? "#59dbff55" : "#a77bff55";
+        ctx.fillText(symbols[Math.floor(Math.random() * symbols.length)], i * 100 + 8, y);
+        drops[i] = y > window.innerHeight ? -20 : y + .45;
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    resize();
+    draw();
+    window.addEventListener("resize", resize);
+  </script>
+
+</body>
+</html>
+```[cite: 1, 3]
